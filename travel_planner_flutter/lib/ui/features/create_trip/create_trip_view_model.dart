@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:travel_planner_client/travel_planner_client.dart';
 
 import '../../../data/repositories/travel_repository.dart';
+import '../../core/widgets/common_widgets.dart';
 
 /// ViewModel managing the 3-step Trip Creation wizard.
 class CreateTripViewModel extends ChangeNotifier {
@@ -207,7 +208,7 @@ class CreateTripViewModel extends ChangeNotifier {
       );
       return await _repository.createTrip(input);
     } catch (e) {
-      _error = '$e';
+      _error = friendlyError(e);
       return null;
     } finally {
       _isSubmitting = false;

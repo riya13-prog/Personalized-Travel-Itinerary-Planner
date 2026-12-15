@@ -27,11 +27,12 @@ import 'package:travel_planner_server/src/generated/trip.dart' as _i1ofivqo;
 import 'create_trip_input.dart' as _idhc7zgw;
 import 'dashboard_summary.dart' as _ijes90i9;
 import 'destination_info.dart' as _i73e9ial;
-import 'greetings/greeting.dart' as _izw8z7ou;
 import 'itinerary.dart' as _igsx5olj;
 import 'itinerary_activity.dart' as _izv7fp42;
 import 'itinerary_day.dart' as _ijdrw340;
 import 'preference.dart' as _iyrmj0mo;
+import 'public_shared_trip.dart' as _i36fqrh8;
+import 'rate_limit_counter.dart' as _i6yhx6i0;
 import 'regenerate_day_input.dart' as _iaodoti5;
 import 'saved_place.dart' as _i38o910c;
 import 'travel_planner_exception.dart' as _in2oluff;
@@ -41,11 +42,12 @@ import 'trip_with_itinerary.dart' as _i3eg6yz1;
 export 'create_trip_input.dart';
 export 'dashboard_summary.dart';
 export 'destination_info.dart';
-export 'greetings/greeting.dart';
 export 'itinerary.dart';
 export 'itinerary_activity.dart';
 export 'itinerary_day.dart';
 export 'preference.dart';
+export 'public_shared_trip.dart';
+export 'rate_limit_counter.dart';
 export 'regenerate_day_input.dart';
 export 'saved_place.dart';
 export 'travel_planner_exception.dart';
@@ -69,11 +71,12 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_idhc7zgw.CreateTripInput>,
           _is.getType<_ijes90i9.DashboardSummary>,
           _is.getType<_i73e9ial.DestinationInfo>,
-          _is.getType<_izw8z7ou.Greeting>,
           _is.getType<_igsx5olj.Itinerary>,
           _is.getType<_izv7fp42.ItineraryActivity>,
           _is.getType<_ijdrw340.ItineraryDay>,
           _is.getType<_iyrmj0mo.Preference>,
+          _is.getType<_i36fqrh8.PublicSharedTrip>,
+          _is.getType<_i6yhx6i0.RateLimitCounter>,
           _is.getType<_iaodoti5.RegenerateDayInput>,
           _is.getType<_i38o910c.SavedPlace>,
           _is.getType<_in2oluff.TravelPlannerException>,
@@ -83,11 +86,12 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_idhc7zgw.CreateTripInput?>,
           _is.getType<_ijes90i9.DashboardSummary?>,
           _is.getType<_i73e9ial.DestinationInfo?>,
-          _is.getType<_izw8z7ou.Greeting?>,
           _is.getType<_igsx5olj.Itinerary?>,
           _is.getType<_izv7fp42.ItineraryActivity?>,
           _is.getType<_ijdrw340.ItineraryDay?>,
           _is.getType<_iyrmj0mo.Preference?>,
+          _is.getType<_i36fqrh8.PublicSharedTrip?>,
+          _is.getType<_i6yhx6i0.RateLimitCounter?>,
           _is.getType<_iaodoti5.RegenerateDayInput?>,
           _is.getType<_i38o910c.SavedPlace?>,
           _is.getType<_in2oluff.TravelPlannerException?>,
@@ -113,11 +117,12 @@ class Protocol extends _is.DatabaseSerializationManager
           'CreateTripInput',
           'DashboardSummary',
           'DestinationInfo',
-          'Greeting',
           'Itinerary',
           'ItineraryActivity',
           'ItineraryDay',
           'Preference',
+          'PublicSharedTrip',
+          'RateLimitCounter',
           'RegenerateDayInput',
           'SavedPlace',
           'TravelPlannerException',
@@ -710,9 +715,6 @@ class Protocol extends _is.DatabaseSerializationManager
     if (t == _i73e9ial.DestinationInfo) {
       return _i73e9ial.DestinationInfo.fromJson(data) as T;
     }
-    if (t == _izw8z7ou.Greeting) {
-      return _izw8z7ou.Greeting.fromJson(data) as T;
-    }
     if (t == _igsx5olj.Itinerary) {
       return _igsx5olj.Itinerary.fromJson(data) as T;
     }
@@ -724,6 +726,12 @@ class Protocol extends _is.DatabaseSerializationManager
     }
     if (t == _iyrmj0mo.Preference) {
       return _iyrmj0mo.Preference.fromJson(data) as T;
+    }
+    if (t == _i36fqrh8.PublicSharedTrip) {
+      return _i36fqrh8.PublicSharedTrip.fromJson(data) as T;
+    }
+    if (t == _i6yhx6i0.RateLimitCounter) {
+      return _i6yhx6i0.RateLimitCounter.fromJson(data) as T;
     }
     if (t == _iaodoti5.RegenerateDayInput) {
       return _iaodoti5.RegenerateDayInput.fromJson(data) as T;
@@ -755,9 +763,6 @@ class Protocol extends _is.DatabaseSerializationManager
       return (data != null ? _i73e9ial.DestinationInfo.fromJson(data) : null)
           as T;
     }
-    if (t == _is.getType<_izw8z7ou.Greeting?>()) {
-      return (data != null ? _izw8z7ou.Greeting.fromJson(data) : null) as T;
-    }
     if (t == _is.getType<_igsx5olj.Itinerary?>()) {
       return (data != null ? _igsx5olj.Itinerary.fromJson(data) : null) as T;
     }
@@ -770,6 +775,14 @@ class Protocol extends _is.DatabaseSerializationManager
     }
     if (t == _is.getType<_iyrmj0mo.Preference?>()) {
       return (data != null ? _iyrmj0mo.Preference.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_i36fqrh8.PublicSharedTrip?>()) {
+      return (data != null ? _i36fqrh8.PublicSharedTrip.fromJson(data) : null)
+          as T;
+    }
+    if (t == _is.getType<_i6yhx6i0.RateLimitCounter?>()) {
+      return (data != null ? _i6yhx6i0.RateLimitCounter.fromJson(data) : null)
+          as T;
     }
     if (t == _is.getType<_iaodoti5.RegenerateDayInput?>()) {
       return (data != null ? _iaodoti5.RegenerateDayInput.fromJson(data) : null)
@@ -859,11 +872,12 @@ class Protocol extends _is.DatabaseSerializationManager
       _idhc7zgw.CreateTripInput => 'CreateTripInput',
       _ijes90i9.DashboardSummary => 'DashboardSummary',
       _i73e9ial.DestinationInfo => 'DestinationInfo',
-      _izw8z7ou.Greeting => 'Greeting',
       _igsx5olj.Itinerary => 'Itinerary',
       _izv7fp42.ItineraryActivity => 'ItineraryActivity',
       _ijdrw340.ItineraryDay => 'ItineraryDay',
       _iyrmj0mo.Preference => 'Preference',
+      _i36fqrh8.PublicSharedTrip => 'PublicSharedTrip',
+      _i6yhx6i0.RateLimitCounter => 'RateLimitCounter',
       _iaodoti5.RegenerateDayInput => 'RegenerateDayInput',
       _i38o910c.SavedPlace => 'SavedPlace',
       _in2oluff.TravelPlannerException => 'TravelPlannerException',
@@ -893,8 +907,6 @@ class Protocol extends _is.DatabaseSerializationManager
         return 'DashboardSummary';
       case _i73e9ial.DestinationInfo():
         return 'DestinationInfo';
-      case _izw8z7ou.Greeting():
-        return 'Greeting';
       case _igsx5olj.Itinerary():
         return 'Itinerary';
       case _izv7fp42.ItineraryActivity():
@@ -903,6 +915,10 @@ class Protocol extends _is.DatabaseSerializationManager
         return 'ItineraryDay';
       case _iyrmj0mo.Preference():
         return 'Preference';
+      case _i36fqrh8.PublicSharedTrip():
+        return 'PublicSharedTrip';
+      case _i6yhx6i0.RateLimitCounter():
+        return 'RateLimitCounter';
       case _iaodoti5.RegenerateDayInput():
         return 'RegenerateDayInput';
       case _i38o910c.SavedPlace():
@@ -950,9 +966,6 @@ class Protocol extends _is.DatabaseSerializationManager
     if (dataClassName == 'DestinationInfo') {
       return deserialize<_i73e9ial.DestinationInfo>(data['data']);
     }
-    if (dataClassName == 'Greeting') {
-      return deserialize<_izw8z7ou.Greeting>(data['data']);
-    }
     if (dataClassName == 'Itinerary') {
       return deserialize<_igsx5olj.Itinerary>(data['data']);
     }
@@ -964,6 +977,12 @@ class Protocol extends _is.DatabaseSerializationManager
     }
     if (dataClassName == 'Preference') {
       return deserialize<_iyrmj0mo.Preference>(data['data']);
+    }
+    if (dataClassName == 'PublicSharedTrip') {
+      return deserialize<_i36fqrh8.PublicSharedTrip>(data['data']);
+    }
+    if (dataClassName == 'RateLimitCounter') {
+      return deserialize<_i6yhx6i0.RateLimitCounter>(data['data']);
     }
     if (dataClassName == 'RegenerateDayInput') {
       return deserialize<_iaodoti5.RegenerateDayInput>(data['data']);

@@ -17,3 +17,10 @@ pubspec_overrides.yaml
 
 # Serverpod Cloud CLI
 .scloud/
+
+# Environment and secret files
+.env
+.env.*
+*.pem
+*.key
+config/passwords.yaml

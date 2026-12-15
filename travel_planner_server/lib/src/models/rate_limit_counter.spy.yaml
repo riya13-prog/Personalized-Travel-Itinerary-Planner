@@ -1,0 +1,5 @@
+### Server-only counter stored in cache for sliding-window rate limiting.
+class: RateLimitCounter
+serverOnly: true
+fields:
+  count: int

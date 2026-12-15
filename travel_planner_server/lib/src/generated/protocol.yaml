@@ -35,6 +35,5 @@ trip:
   - getTripDetail:
   - deleteTrip:
   - createShareLink:
+  - revokeShareLink:
   - exportItineraryMarkdown:
-greeting:
-  - hello:

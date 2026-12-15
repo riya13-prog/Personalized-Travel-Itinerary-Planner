@@ -148,6 +148,9 @@ class _FakeTravelRepository implements TravelRepository {
   Future<String> createShareLink(int tripId) async => 'abc123token';
 
   @override
+  Future<bool> revokeShareLink(int tripId) async => true;
+
+  @override
   Future<bool> deleteTrip(int tripId) async => true;
 
   @override
@@ -158,7 +161,7 @@ class _FakeTravelRepository implements TravelRepository {
       throw UnimplementedError();
 
   @override
-  Future<TripWithItinerary> getSharedTrip(String shareToken) =>
+  Future<PublicSharedTrip> getSharedTrip(String shareToken) =>
       throw UnimplementedError();
 
   @override

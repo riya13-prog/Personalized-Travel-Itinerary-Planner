@@ -1,0 +1,7 @@
+config/passwords.yaml
+.serverpod/
+.dart_tool/
+build/
+**/*.db*
+.env
+.env.*

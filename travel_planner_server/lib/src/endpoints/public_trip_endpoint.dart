@@ -1,20 +1,31 @@
 import 'package:serverpod/serverpod.dart';
 import 'package:travel_planner_server/src/generated/protocol.dart';
+import 'package:travel_planner_server/src/services/rate_limiter.dart';
 
-/// Public endpoint allowing anyone with a valid share token to view a shared trip.
+/// Public endpoint allowing anyone with a valid share token to view a sanitized
+/// shared trip without exposing private user identifiers or internal prompts.
 class PublicTripEndpoint extends Endpoint {
-  /// Returns the shared [TripWithItinerary] for [shareToken], if public.
-  Future<TripWithItinerary> getSharedTrip(
+  static final RegExp _tokenPattern = RegExp(r'^[a-zA-Z0-9]{12,64}$');
+
+  /// Returns the sanitized [PublicSharedTrip] for [shareToken], if public.
+  Future<PublicSharedTrip> getSharedTrip(
     Session session,
     String shareToken,
   ) async {
     final cleaned = shareToken.trim();
-    if (cleaned.isEmpty) {
+    if (!_tokenPattern.hasMatch(cleaned)) {
       throw TravelPlannerException(
-        message: 'Share token is required.',
+        message: 'Invalid share token.',
         code: 'validation_error',
       );
     }
+
+    await EndpointRateLimiter.check(
+      session,
+      key: 'public_trip:$cleaned',
+      maxRequests: 120,
+      window: const Duration(minutes: 1),
+    );
 
     final trip = await Trip.db.findFirstRow(
       session,
@@ -33,6 +44,20 @@ class PublicTripEndpoint extends Endpoint {
       orderBy: (t) => t.version.desc(),
     );
 
-    return TripWithItinerary(trip: trip, itinerary: itinerary);
+    return PublicSharedTrip(
+      destination: trip.destination,
+      startDate: trip.startDate,
+      endDate: trip.endDate,
+      durationDays: trip.durationDays,
+      travelStyle: trip.travelStyle,
+      interests: trip.interests,
+      groupSize: trip.groupSize,
+      pace: trip.pace,
+      budgetPerDayInr: trip.budgetPerDayInr,
+      totalEstimatedCost: trip.totalEstimatedCost,
+      imageUrl: trip.imageUrl,
+      summary: itinerary?.summary,
+      days: itinerary?.days ?? [],
+    );
   }
 }

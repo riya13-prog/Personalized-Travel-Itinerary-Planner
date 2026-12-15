@@ -1,0 +1,16 @@
+### Sanitized public DTO for shared itineraries (excludes private userId and internal prompt data).
+class: PublicSharedTrip
+fields:
+  destination: String
+  startDate: DateTime
+  endDate: DateTime
+  durationDays: int
+  travelStyle: String
+  interests: List<String>
+  groupSize: int
+  pace: String
+  budgetPerDayInr: double
+  totalEstimatedCost: double
+  imageUrl: String?
+  summary: String?
+  days: List<ItineraryDay>

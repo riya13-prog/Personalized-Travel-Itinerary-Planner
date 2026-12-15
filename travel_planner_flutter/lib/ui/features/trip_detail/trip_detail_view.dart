@@ -377,6 +377,21 @@ class _TripDetailViewState extends State<TripDetailView> {
         ),
         actions: [
           TextButton(
+            onPressed: () async {
+              final ok = await _vm.revokeShareLink();
+              if (ctx.mounted && ok) {
+                Navigator.pop(ctx);
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Share link revoked')),
+                );
+              }
+            },
+            child: const Text(
+              'Revoke Link',
+              style: TextStyle(color: AppColors.danger),
+            ),
+          ),
+          TextButton(
             onPressed: () => Navigator.pop(ctx),
             child: const Text('Close'),
           ),

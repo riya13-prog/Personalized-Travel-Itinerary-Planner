@@ -33,7 +33,6 @@ import '../endpoints/preference_endpoint.dart' as _ig27em9u;
 import '../endpoints/public_trip_endpoint.dart' as _ibqe6eaq;
 import '../endpoints/saved_place_endpoint.dart' as _ix5h6qgj;
 import '../endpoints/trip_endpoint.dart' as _itae4hos;
-import '../greetings/greeting_endpoint.dart' as _il624ik7;
 
 class Endpoints extends _is.EndpointDispatch {
   @override
@@ -94,12 +93,6 @@ class Endpoints extends _is.EndpointDispatch {
         ..initialize(
           server,
           'trip',
-          null,
-        ),
-      'greeting': _il624ik7.GreetingEndpoint()
-        ..initialize(
-          server,
-          'greeting',
           null,
         ),
     };
@@ -718,6 +711,25 @@ class Endpoints extends _is.EndpointDispatch {
                     params['tripId'],
                   ),
         ),
+        'revokeShareLink': _is.MethodConnector(
+          name: 'revokeShareLink',
+          params: {
+            'tripId': _is.ParameterDescription(
+              name: 'tripId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['trip'] as _itae4hos.TripEndpoint).revokeShareLink(
+                    session,
+                    params['tripId'],
+                  ),
+        ),
         'exportItineraryMarkdown': _is.MethodConnector(
           name: 'exportItineraryMarkdown',
           params: {
@@ -735,31 +747,6 @@ class Endpoints extends _is.EndpointDispatch {
                   .exportItineraryMarkdown(
                     session,
                     params['tripId'],
-                  ),
-        ),
-      },
-    );
-    connectors['greeting'] = _is.EndpointConnector(
-      name: 'greeting',
-      endpoint: endpoints['greeting']!,
-      methodConnectors: {
-        'hello': _is.MethodConnector(
-          name: 'hello',
-          params: {
-            'name': _is.ParameterDescription(
-              name: 'name',
-              type: _is.getType<String>(),
-              nullable: false,
-            ),
-          },
-          call:
-              (
-                _is.Session session,
-                Map<String, dynamic> params,
-              ) async =>
-                  (endpoints['greeting'] as _il624ik7.GreetingEndpoint).hello(
-                    session,
-                    params['name'],
                   ),
         ),
       },

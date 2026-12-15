@@ -24,7 +24,7 @@ class SharedTripView extends StatefulWidget {
 }
 
 class _SharedTripViewState extends State<SharedTripView> {
-  TripWithItinerary? _data;
+  PublicSharedTrip? _data;
   bool _loading = true;
   String? _error;
 
@@ -43,7 +43,7 @@ class _SharedTripViewState extends State<SharedTripView> {
       final result = await widget.repository.getSharedTrip(widget.shareToken);
       if (mounted) setState(() => _data = result);
     } catch (e) {
-      if (mounted) setState(() => _error = '$e');
+      if (mounted) setState(() => _error = friendlyError(e));
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -107,7 +107,7 @@ class _SharedTripViewState extends State<SharedTripView> {
                             ),
                             const SizedBox(height: 8),
                             Text(
-                              _data!.trip.destination,
+                              _data!.destination,
                               style: GoogleFonts.plusJakartaSans(
                                 fontSize: 30,
                                 fontWeight: FontWeight.w800,
@@ -116,81 +116,74 @@ class _SharedTripViewState extends State<SharedTripView> {
                             ),
                             const SizedBox(height: 6),
                             Text(
-                              '${formatShortDate(_data!.trip.startDate)} – ${formatShortDate(_data!.trip.endDate)} · ${_data!.trip.durationDays} days · Est. ${formatInr(_data!.trip.totalEstimatedCost)}',
-                              style: GoogleFonts.inter(
-                                color: Colors.white70,
-                              ),
+                              '${formatShortDate(_data!.startDate)} – ${formatShortDate(_data!.endDate)} · ${_data!.durationDays} days · Est. ${formatInr(_data!.totalEstimatedCost)}',
+                              style: GoogleFonts.inter(color: Colors.white70),
                             ),
                           ],
                         ),
                       ),
                       const SizedBox(height: 20),
-                      if (_data!.itinerary != null)
-                        ..._data!.itinerary!.days.map(
-                          (day) => Padding(
-                            padding: const EdgeInsets.only(bottom: 16),
-                            child: Container(
-                              padding: const EdgeInsets.all(20),
-                              decoration: BoxDecoration(
-                                color: AppColors.surface,
-                                borderRadius: BorderRadius.circular(16),
-                                border: Border.all(color: AppColors.border),
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    'Day ${day.dayNumber}: ${day.title} (${day.dateLabel})',
-                                    style: Theme.of(
-                                      context,
-                                    ).textTheme.titleLarge,
-                                  ),
-                                  const SizedBox(height: 12),
-                                  ...day.activities.map((act) {
-                                    final meta = slotMeta(act.slot);
-                                    return Padding(
-                                      padding: const EdgeInsets.only(
-                                        bottom: 10,
-                                      ),
-                                      child: Row(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Icon(
-                                            meta.icon,
-                                            size: 18,
-                                            color: meta.color,
+                      ..._data!.days.map(
+                        (day) => Padding(
+                          padding: const EdgeInsets.only(bottom: 16),
+                          child: Container(
+                            padding: const EdgeInsets.all(20),
+                            decoration: BoxDecoration(
+                              color: AppColors.surface,
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(color: AppColors.border),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Day ${day.dayNumber}: ${day.title} (${day.dateLabel})',
+                                  style: Theme.of(context).textTheme.titleLarge,
+                                ),
+                                const SizedBox(height: 12),
+                                ...day.activities.map((act) {
+                                  final meta = slotMeta(act.slot);
+                                  return Padding(
+                                    padding: const EdgeInsets.only(bottom: 10),
+                                    child: Row(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Icon(
+                                          meta.icon,
+                                          size: 18,
+                                          color: meta.color,
+                                        ),
+                                        const SizedBox(width: 10),
+                                        Expanded(
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                '${act.title} (${act.durationMinutes} min · ${act.costDisplay})',
+                                                style: Theme.of(
+                                                  context,
+                                                ).textTheme.titleMedium,
+                                              ),
+                                              Text(
+                                                act.description,
+                                                style: Theme.of(
+                                                  context,
+                                                ).textTheme.bodyMedium,
+                                              ),
+                                            ],
                                           ),
-                                          const SizedBox(width: 10),
-                                          Expanded(
-                                            child: Column(
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
-                                              children: [
-                                                Text(
-                                                  '${act.title} (${act.durationMinutes} min · ${act.costDisplay})',
-                                                  style: Theme.of(
-                                                    context,
-                                                  ).textTheme.titleMedium,
-                                                ),
-                                                Text(
-                                                  act.description,
-                                                  style: Theme.of(
-                                                    context,
-                                                  ).textTheme.bodyMedium,
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    );
-                                  }),
-                                ],
-                              ),
+                                        ),
+                                      ],
+                                    ),
+                                  );
+                                }),
+                              ],
                             ),
                           ),
                         ),
+                      ),
                     ],
                   ),
                 ),

@@ -23,12 +23,12 @@ import 'package:travel_planner_client/src/protocol/dashboard_summary.dart'
     as _ixvdiqyn;
 import 'package:travel_planner_client/src/protocol/destination_info.dart'
     as _iywl9tms;
-import 'package:travel_planner_client/src/protocol/greetings/greeting.dart'
-    as _ie104qx4;
 import 'package:travel_planner_client/src/protocol/itinerary_day.dart'
     as _ivxiqpge;
 import 'package:travel_planner_client/src/protocol/preference.dart'
     as _ib80olx4;
+import 'package:travel_planner_client/src/protocol/public_shared_trip.dart'
+    as _i5sp6r3w;
 import 'package:travel_planner_client/src/protocol/regenerate_day_input.dart'
     as _icit21ut;
 import 'package:travel_planner_client/src/protocol/saved_place.dart'
@@ -424,7 +424,7 @@ class EndpointPreference extends _isc.EndpointRef {
         {},
       );
 
-  /// Creates or updates the current user's [Preference].
+  /// Creates or updates the current user's validated [Preference].
   _ida.Future<_ib80olx4.Preference> savePreferences(
     _ib80olx4.Preference input,
   ) => caller.callServerEndpoint<_ib80olx4.Preference>(
@@ -434,7 +434,8 @@ class EndpointPreference extends _isc.EndpointRef {
   );
 }
 
-/// Public endpoint allowing anyone with a valid share token to view a shared trip.
+/// Public endpoint allowing anyone with a valid share token to view a sanitized
+/// shared trip without exposing private user identifiers or internal prompts.
 /// {@category Endpoint}
 class EndpointPublicTrip extends _isc.EndpointRef {
   EndpointPublicTrip(_isc.EndpointCaller caller) : super(caller);
@@ -442,9 +443,9 @@ class EndpointPublicTrip extends _isc.EndpointRef {
   @override
   String get name => 'publicTrip';
 
-  /// Returns the shared [TripWithItinerary] for [shareToken], if public.
-  _ida.Future<_id3eh0lp.TripWithItinerary> getSharedTrip(String shareToken) =>
-      caller.callServerEndpoint<_id3eh0lp.TripWithItinerary>(
+  /// Returns the sanitized [PublicSharedTrip] for [shareToken], if public.
+  _ida.Future<_i5sp6r3w.PublicSharedTrip> getSharedTrip(String shareToken) =>
+      caller.callServerEndpoint<_i5sp6r3w.PublicSharedTrip>(
         'publicTrip',
         'getSharedTrip',
         {'shareToken': shareToken},
@@ -467,7 +468,7 @@ class EndpointSavedPlace extends _isc.EndpointRef {
         {},
       );
 
-  /// Bookmarks a place for the authenticated user and records trip history.
+  /// Bookmarks a validated place for the authenticated user and logs history.
   _ida.Future<_ire2lsep.SavedPlace> savePlace(_ire2lsep.SavedPlace place) =>
       caller.callServerEndpoint<_ire2lsep.SavedPlace>(
         'savedPlace',
@@ -520,7 +521,7 @@ class EndpointTrip extends _isc.EndpointRef {
     {'input': input},
   );
 
-  /// Persists user edits to activities or notes across [days].
+  /// Persists validated user edits to activities or notes across [days].
   _ida.Future<_id3eh0lp.TripWithItinerary> updateItinerary(
     int tripId,
     List<_ivxiqpge.ItineraryDay> days,
@@ -556,11 +557,19 @@ class EndpointTrip extends _isc.EndpointRef {
     {'tripId': tripId},
   );
 
-  /// Generates (or reuses) a public share token for [tripId].
+  /// Generates (or reuses) a high-entropy public share token for [tripId].
   _ida.Future<String> createShareLink(int tripId) =>
       caller.callServerEndpoint<String>(
         'trip',
         'createShareLink',
+        {'tripId': tripId},
+      );
+
+  /// Revokes public sharing for [tripId].
+  _ida.Future<bool> revokeShareLink(int tripId) =>
+      caller.callServerEndpoint<bool>(
+        'trip',
+        'revokeShareLink',
         {'tripId': tripId},
       );
 
@@ -570,24 +579,6 @@ class EndpointTrip extends _isc.EndpointRef {
         'trip',
         'exportItineraryMarkdown',
         {'tripId': tripId},
-      );
-}
-
-/// This is an example endpoint that returns a greeting message through
-/// its [hello] method.
-/// {@category Endpoint}
-class EndpointGreeting extends _isc.EndpointRef {
-  EndpointGreeting(_isc.EndpointCaller caller) : super(caller);
-
-  @override
-  String get name => 'greeting';
-
-  /// Returns a personalized greeting message: "Hello {name}".
-  _ida.Future<_ie104qx4.Greeting> hello(String name) =>
-      caller.callServerEndpoint<_ie104qx4.Greeting>(
-        'greeting',
-        'hello',
-        {'name': name},
       );
 }
 
@@ -645,8 +636,6 @@ class Client extends _isc.ServerpodClientShared {
 
   late final EndpointTrip trip = EndpointTrip(this);
 
-  late final EndpointGreeting greeting = EndpointGreeting(this);
-
   late final Modules modules = Modules(this);
 
   @override
@@ -659,7 +648,6 @@ class Client extends _isc.ServerpodClientShared {
     'publicTrip': publicTrip,
     'savedPlace': savedPlace,
     'trip': trip,
-    'greeting': greeting,
   };
 
   @override

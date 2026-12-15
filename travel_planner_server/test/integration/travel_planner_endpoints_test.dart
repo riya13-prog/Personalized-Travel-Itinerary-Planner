@@ -107,16 +107,59 @@ void main() {
           equals('Custom Charminar Walk'),
         );
 
-        // Share link + public lookup
+        // Share link + sanitized public lookup + revoke
         final token = await endpoints.trip.createShareLink(user1, tripId);
-        expect(token, isNotEmpty);
+        expect(token.length, greaterThanOrEqualTo(24));
 
         final shared = await endpoints.publicTrip.getSharedTrip(
           unauthed,
           token,
         );
-        expect(shared.trip.id, equals(tripId));
-        expect(shared.itinerary, isNotNull);
+        expect(shared.destination, equals('Hyderabad'));
+        expect(shared.days, isNotEmpty);
+
+        // Revoking share link blocks further public access
+        final revoked = await endpoints.trip.revokeShareLink(user1, tripId);
+        expect(revoked, isTrue);
+        await expectLater(
+          endpoints.publicTrip.getSharedTrip(unauthed, token),
+          throwsA(isA<TravelPlannerException>()),
+        );
+
+        // Input validation rejects >30 day trips and insecure http:// imageUrl
+        await expectLater(
+          endpoints.trip.createTrip(
+            user1,
+            CreateTripInput(
+              destination: 'Goa',
+              startDate: DateTime.utc(2026, 5, 1),
+              endDate: DateTime.utc(2026, 7, 1),
+              travelStyle: 'beach',
+              interests: ['Food'],
+              groupSize: 2,
+              pace: 'moderate',
+              budgetPerDayInr: 3000,
+              dietaryRestrictions: [],
+            ),
+          ),
+          throwsA(isA<TravelPlannerException>()),
+        );
+        await expectLater(
+          endpoints.savedPlace.savePlace(
+            user1,
+            SavedPlace(
+              userId: UuidValue.fromString(
+                '550e8400-e29b-41d4-a716-446655440001',
+              ),
+              name: 'Test',
+              destination: 'Goa',
+              category: 'MORNING',
+              description: 'Desc',
+              imageUrl: 'http://insecure.example.com/img.png',
+            ),
+          ),
+          throwsA(isA<TravelPlannerException>()),
+        );
 
         // Export Markdown
         final md = await endpoints.trip.exportItineraryMarkdown(user1, tripId);

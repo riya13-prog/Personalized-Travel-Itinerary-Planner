@@ -62,12 +62,8 @@ sessionLogs:
 # `client.cookieAuth = true`. Requires `allowedOrigins`; browsers from
 # origins not in the list lose cross-origin access, including to public
 # endpoints.
-#authCookie:
-#  sameSite: lax # Defaults to "lax", options are "strict" or "none"
-#  #name: serverpod_auth # Defaults to "serverpod_auth"
-#  #refreshName: serverpod_auth_refresh # Defaults to "<name>_refresh"
-#  #domain: examplepod.com # Defaults to host-only; set to share across subdomains
-#  #path: / # Defaults to "/"
-#  #secure: true # Defaults to true; the cookie is only sent over https
-#allowedOrigins:
-#  - https://app-staging.examplepod.com # The origin serving your Flutter web app
+authCookie:
+  sameSite: lax
+  secure: true
+allowedOrigins:
+  - https://app-staging.examplepod.com # Override via SERVERPOD_ALLOWED_ORIGINS in cloud env

@@ -6,7 +6,9 @@ import 'package:serverpod_auth_idp_server/core.dart';
 import 'package:travel_planner_server/src/generated/protocol.dart';
 import 'package:travel_planner_server/src/services/ai_service.dart';
 import 'package:travel_planner_server/src/services/image_service.dart';
+import 'package:travel_planner_server/src/services/input_validator.dart';
 import 'package:travel_planner_server/src/services/itinerary_export_service.dart';
+import 'package:travel_planner_server/src/services/rate_limiter.dart';
 
 /// Authenticated endpoint managing trips, AI itinerary generation,
 /// day-level regeneration, editing, sharing, and exporting.
@@ -24,34 +26,86 @@ class TripEndpoint extends Endpoint {
     CreateTripInput input,
   ) async {
     final userId = _requireUserId(session);
-    final destination = input.destination.trim();
-    if (destination.isEmpty) {
-      throw TravelPlannerException(
-        message: 'Destination cannot be empty.',
-        code: 'validation_error',
-      );
-    }
+    await EndpointRateLimiter.check(
+      session,
+      key: 'ai:$userId',
+      maxRequests: 20,
+      window: const Duration(hours: 1),
+    );
+
+    final destination = InputValidator.cleanText(
+      input.destination,
+      field: 'Destination',
+      maxLen: 120,
+    );
     if (input.endDate.isBefore(input.startDate)) {
       throw TravelPlannerException(
         message: 'End date must be on or after start date.',
         code: 'validation_error',
       );
     }
-    if (input.groupSize < 1) {
+    final durationDays = input.endDate.difference(input.startDate).inDays + 1;
+    if (durationDays < 1 || durationDays > 30) {
       throw TravelPlannerException(
-        message: 'Group size must be at least 1.',
+        message: 'Trip duration must be between 1 and 30 days.',
         code: 'validation_error',
       );
     }
-    if (input.budgetPerDayInr <= 0) {
+    if (input.groupSize < 1 || input.groupSize > 50) {
       throw TravelPlannerException(
-        message: 'Daily budget must be greater than zero.',
+        message: 'Group size must be between 1 and 50.',
+        code: 'validation_error',
+      );
+    }
+    if (input.budgetPerDayInr < 100 || input.budgetPerDayInr > 500000) {
+      throw TravelPlannerException(
+        message: 'Daily budget must be between ₹100 and ₹500,000.',
         code: 'validation_error',
       );
     }
 
-    final durationDays = (input.endDate.difference(input.startDate).inDays + 1)
-        .clamp(1, 30);
+    final rawStyle = input.travelStyle.trim().toLowerCase();
+    final travelStyle = rawStyle.isEmpty
+        ? 'cultural'
+        : (InputValidator.allowedTravelStyles.contains(rawStyle)
+              ? rawStyle
+              : throw TravelPlannerException(
+                  message: 'Unsupported travel style.',
+                  code: 'validation_error',
+                ));
+
+    final rawPace = input.pace.trim().toLowerCase();
+    final pace = rawPace.isEmpty
+        ? 'moderate'
+        : (InputValidator.allowedPaces.contains(rawPace)
+              ? rawPace
+              : throw TravelPlannerException(
+                  message: 'Pace must be relaxed, moderate, or fast.',
+                  code: 'validation_error',
+                ));
+
+    final interests = InputValidator.cleanTagList(
+      input.interests,
+      field: 'Interests',
+      maxItems: 15,
+      maxItemLen: 50,
+    );
+    final dietary = InputValidator.cleanTagList(
+      input.dietaryRestrictions,
+      field: 'Dietary restrictions',
+      maxItems: 10,
+      maxItemLen: 50,
+    );
+    final mobility = InputValidator.cleanOptionalText(
+      input.mobilityConcerns,
+      field: 'Mobility considerations',
+      maxLen: 300,
+    );
+    final notes = InputValidator.cleanOptionalText(
+      input.additionalNotes,
+      field: 'Additional notes',
+      maxLen: 500,
+    );
 
     final unsplashKey =
         session.passwords['unsplashAccessKey'] ??
@@ -68,17 +122,15 @@ class TripEndpoint extends Endpoint {
       startDate: input.startDate.toUtc(),
       endDate: input.endDate.toUtc(),
       durationDays: durationDays,
-      travelStyle: input.travelStyle.trim().isEmpty
-          ? 'cultural'
-          : input.travelStyle.trim(),
-      interests: input.interests,
+      travelStyle: travelStyle,
+      interests: interests,
       groupSize: input.groupSize,
-      pace: input.pace.trim().isEmpty ? 'moderate' : input.pace.trim(),
+      pace: pace,
       budgetPerDayInr: input.budgetPerDayInr,
       totalEstimatedCost: 0,
-      dietaryRestrictions: input.dietaryRestrictions,
-      mobilityConcerns: input.mobilityConcerns?.trim(),
-      additionalNotes: input.additionalNotes?.trim(),
+      dietaryRestrictions: dietary,
+      mobilityConcerns: mobility,
+      additionalNotes: notes,
       imageUrl: imageUrl,
       status: 'planned',
       isPublic: false,
@@ -106,6 +158,12 @@ class TripEndpoint extends Endpoint {
     int tripId,
   ) async {
     final userId = _requireUserId(session);
+    await EndpointRateLimiter.check(
+      session,
+      key: 'ai:$userId',
+      maxRequests: 20,
+      window: const Duration(hours: 1),
+    );
     final trip = await _findOwnedTrip(session, tripId, userId);
 
     final existing = await _latestItinerary(session, tripId);
@@ -125,6 +183,12 @@ class TripEndpoint extends Endpoint {
     RegenerateDayInput input,
   ) async {
     final userId = _requireUserId(session);
+    await EndpointRateLimiter.check(
+      session,
+      key: 'ai:$userId',
+      maxRequests: 20,
+      window: const Duration(hours: 1),
+    );
     final trip = await _findOwnedTrip(session, input.tripId, userId);
     final itinerary = await _latestItinerary(session, trip.id!);
 
@@ -141,13 +205,30 @@ class TripEndpoint extends Endpoint {
       );
     }
 
+    final cleanFeedback = InputValidator.cleanOptionalText(
+      input.vibeFeedback,
+      field: 'Vibe feedback',
+      maxLen: 300,
+    );
+    String? cleanPace;
+    if (input.newPace != null && input.newPace!.trim().isNotEmpty) {
+      final candidate = input.newPace!.trim().toLowerCase();
+      if (!InputValidator.allowedPaces.contains(candidate)) {
+        throw TravelPlannerException(
+          message: 'Pace must be relaxed, moderate, or fast.',
+          code: 'validation_error',
+        );
+      }
+      cleanPace = candidate;
+    }
+
     final updatedDay = await _aiService.regenerateDay(
       session,
       trip: trip,
       dayNumber: input.dayNumber,
       existingDays: itinerary.days,
-      vibeFeedback: input.vibeFeedback,
-      newPace: input.newPace,
+      vibeFeedback: cleanFeedback,
+      newPace: cleanPace,
     );
 
     final updatedDays = itinerary.days.map((d) {
@@ -173,9 +254,7 @@ class TripEndpoint extends Endpoint {
       session,
       trip.copyWith(
         totalEstimatedCost: totalCost,
-        pace: (input.newPace != null && input.newPace!.trim().isNotEmpty)
-            ? input.newPace!.trim()
-            : trip.pace,
+        pace: cleanPace ?? trip.pace,
         updatedAt: now,
       ),
     );
@@ -186,15 +265,13 @@ class TripEndpoint extends Endpoint {
       tripId: trip.id,
       action: 'regenerated_day',
       title: 'Refined Day ${input.dayNumber} of ${trip.destination}',
-      details: input.vibeFeedback?.trim().isNotEmpty == true
-          ? input.vibeFeedback!.trim()
-          : 'Regenerated daily schedule',
+      details: cleanFeedback ?? 'Regenerated daily schedule',
     );
 
     return TripWithItinerary(trip: savedTrip, itinerary: savedItinerary);
   }
 
-  /// Persists user edits to activities or notes across [days].
+  /// Persists validated user edits to activities or notes across [days].
   Future<TripWithItinerary> updateItinerary(
     Session session,
     int tripId,
@@ -210,13 +287,83 @@ class TripEndpoint extends Endpoint {
         code: 'not_found',
       );
     }
+    if (days.isEmpty || days.length > 30) {
+      throw TravelPlannerException(
+        message: 'Itinerary must contain between 1 and 30 days.',
+        code: 'validation_error',
+      );
+    }
 
     final normalizedDays = days.map((day) {
-      final dayCost = day.activities.fold<double>(
+      if (day.activities.length > 12) {
+        throw TravelPlannerException(
+          message: 'Each day cannot have more than 12 activities.',
+          code: 'validation_error',
+        );
+      }
+      final validatedActivities = day.activities.map((act) {
+        final slot = act.slot.trim().toLowerCase();
+        if (!InputValidator.allowedSlots.contains(slot)) {
+          throw TravelPlannerException(
+            message: 'Invalid activity slot "$slot".',
+            code: 'validation_error',
+          );
+        }
+        if (act.estimatedCostInr < 0 || act.estimatedCostInr > 1000000) {
+          throw TravelPlannerException(
+            message: 'Activity cost must be between ₹0 and ₹1,000,000.',
+            code: 'validation_error',
+          );
+        }
+        if (act.durationMinutes < 5 || act.durationMinutes > 720) {
+          throw TravelPlannerException(
+            message: 'Activity duration must be between 5 and 720 minutes.',
+            code: 'validation_error',
+          );
+        }
+        final cleanTitle = InputValidator.cleanText(
+          act.title,
+          field: 'Activity title',
+          maxLen: 150,
+        );
+        final cleanDesc = InputValidator.cleanText(
+          act.description,
+          field: 'Activity description',
+          maxLen: 600,
+        );
+        final cleanLoc = InputValidator.cleanText(
+          act.locationName,
+          field: 'Activity location',
+          maxLen: 150,
+        );
+        final cleanImage = InputValidator.validateHttpsUrl(act.imageUrl);
+        return act.copyWith(
+          slot: slot,
+          title: cleanTitle,
+          description: cleanDesc,
+          locationName: cleanLoc,
+          imageUrl: cleanImage,
+        );
+      }).toList();
+
+      final dayCost = validatedActivities.fold<double>(
         0.0,
         (sum, act) => sum + act.estimatedCostInr,
       );
-      return day.copyWith(estimatedCostInr: dayCost);
+      return day.copyWith(
+        title: InputValidator.cleanText(
+          day.title,
+          field: 'Day title',
+          maxLen: 150,
+        ),
+        notes: InputValidator.cleanOptionalText(
+          day.notes,
+          field: 'Day notes',
+          maxLen: 500,
+        ),
+        activities: validatedActivities,
+        estimatedCostInr: dayCost,
+      );
     }).toList();
 
     final totalCost = normalizedDays.fold<double>(
@@ -289,12 +436,12 @@ class TripEndpoint extends Endpoint {
     return true;
   }
 
-  /// Generates (or reuses) a public share token for [tripId].
+  /// Generates (or reuses) a high-entropy public share token for [tripId].
   Future<String> createShareLink(Session session, int tripId) async {
     final userId = _requireUserId(session);
     final trip = await _findOwnedTrip(session, tripId, userId);
 
-    final token = (trip.shareToken != null && trip.shareToken!.isNotEmpty)
+    final token = (trip.shareToken != null && trip.shareToken!.length >= 24)
         ? trip.shareToken!
         : _generateShareToken();
 
@@ -313,10 +460,36 @@ class TripEndpoint extends Endpoint {
       tripId: trip.id,
       action: 'shared',
       title: 'Shared ${trip.destination} itinerary',
-      details: 'Generated public share link (/shared/$token)',
+      details: 'Generated public share link',
     );
 
     return token;
+  }
+
+  /// Revokes public sharing for [tripId].
+  Future<bool> revokeShareLink(Session session, int tripId) async {
+    final userId = _requireUserId(session);
+    final trip = await _findOwnedTrip(session, tripId, userId);
+
+    await Trip.db.updateRow(
+      session,
+      trip.copyWith(
+        shareToken: null,
+        isPublic: false,
+        updatedAt: DateTime.now().toUtc(),
+      ),
+    );
+
+    await _logHistory(
+      session,
+      userId: userId,
+      tripId: trip.id,
+      action: 'unshared',
+      title: 'Revoked share link for ${trip.destination}',
+      details: 'Made trip private',
+    );
+
+    return true;
   }
 
   /// Exports [tripId] as a formatted Markdown document.
@@ -446,6 +619,6 @@ class TripEndpoint extends Endpoint {
     const chars =
         'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
     final rand = Random.secure();
-    return List.generate(12, (_) => chars[rand.nextInt(chars.length)]).join();
+    return List.generate(32, (_) => chars[rand.nextInt(chars.length)]).join();
   }
 }

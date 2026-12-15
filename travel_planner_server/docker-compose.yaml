@@ -7,7 +7,7 @@ services:
     environment:
       POSTGRES_USER: postgres
       POSTGRES_DB: travel_planner
-      POSTGRES_PASSWORD: "45IWukKMZjvvsfPAdM7MeO4FhuSIfwie"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-travel_planner_dev_pw}"
     volumes:
       - travel_planner_data:/var/lib/postgresql/data
 
@@ -20,7 +20,7 @@ services:
     environment:
       POSTGRES_USER: postgres
       POSTGRES_DB: travel_planner_test
-      POSTGRES_PASSWORD: "S2l7lJdsDa-pnNRI9Jll_JjKpb8RgMrE"
+      POSTGRES_PASSWORD: "${POSTGRES_TEST_PASSWORD:-travel_planner_test_pw}"
     volumes:
       - travel_planner_test_data:/var/lib/postgresql/data
 

@@ -40,7 +40,7 @@ class _SavedPlacesViewState extends State<SavedPlacesView> {
         setState(() => _places = list);
       }
     } catch (e) {
-      if (mounted) setState(() => _error = '$e');
+      if (mounted) setState(() => _error = friendlyError(e));
     } finally {
       if (mounted) setState(() => _loading = false);
     }

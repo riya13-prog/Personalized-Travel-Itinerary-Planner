@@ -7,6 +7,9 @@ import 'package:travel_planner_server/src/generated/protocol.dart';
 import 'package:travel_planner_server/src/prompts/itinerary_prompt_builder.dart';
 import 'package:travel_planner_server/src/services/destination_catalog.dart';
 
+/// Shared HTTP client reused across provider requests to avoid socket leaks.
+final http.Client _sharedAiHttpClient = http.Client();
+
 /// Abstract base class for LLM providers (mirroring the provider pattern).
 abstract class LlmProvider {
   String get name;
@@ -23,7 +26,7 @@ class GroqProvider extends LlmProvider {
     required this.apiKey,
     this.model = 'llama-3.3-70b-versatile',
     http.Client? httpClient,
-  }) : _httpClient = httpClient ?? http.Client();
+  }) : _httpClient = httpClient ?? _sharedAiHttpClient;
 
   final String apiKey;
   final String model;
@@ -59,7 +62,7 @@ class GroqProvider extends LlmProvider {
 
     if (response.statusCode < 200 || response.statusCode >= 300) {
       throw TravelPlannerException(
-        message: 'Groq API error (${response.statusCode}): ${response.body}',
+        message: 'AI service returned HTTP ${response.statusCode}.',
         code: 'ai_provider_error',
       );
     }
@@ -79,7 +82,7 @@ class HuggingFaceProvider extends LlmProvider {
     required this.apiKey,
     this.model = 'meta-llama/Llama-3.1-8B-Instruct',
     http.Client? httpClient,
-  }) : _httpClient = httpClient ?? http.Client();
+  }) : _httpClient = httpClient ?? _sharedAiHttpClient;
 
   final String apiKey;
   final String model;
@@ -114,8 +117,7 @@ class HuggingFaceProvider extends LlmProvider {
 
     if (response.statusCode < 200 || response.statusCode >= 300) {
       throw TravelPlannerException(
-        message:
-            'HuggingFace API error (${response.statusCode}): ${response.body}',
+        message: 'AI service returned HTTP ${response.statusCode}.',
         code: 'ai_provider_error',
       );
     }
@@ -135,7 +137,7 @@ class OllamaProvider extends LlmProvider {
     this.baseUrl = 'http://localhost:11434',
     this.model = 'llama3',
     http.Client? httpClient,
-  }) : _httpClient = httpClient ?? http.Client();
+  }) : _httpClient = httpClient ?? _sharedAiHttpClient;
 
   final String baseUrl;
   final String model;
@@ -171,7 +173,7 @@ class OllamaProvider extends LlmProvider {
 
     if (response.statusCode < 200 || response.statusCode >= 300) {
       throw TravelPlannerException(
-        message: 'Ollama API error (${response.statusCode}): ${response.body}',
+        message: 'Local AI service returned HTTP ${response.statusCode}.',
         code: 'ai_provider_error',
       );
     }
@@ -379,7 +381,7 @@ class AiService {
         ? (decoded['summary'] as String).trim()
         : 'Personalized ${trip.durationDays}-day ${trip.travelStyle} itinerary for ${trip.destination}.';
 
-    final rawDays = (decoded['days'] as List<dynamic>? ?? []);
+    final rawDays = (decoded['days'] as List<dynamic>? ?? []).take(30).toList();
     final days = <ItineraryDay>[];
 
     for (var i = 0; i < rawDays.length; i++) {
@@ -391,14 +393,18 @@ class AiService {
           ? (d['dateLabel'] as String).trim()
           : _fmtDate(targetDate);
 
-      final rawActivities = (d['activities'] as List<dynamic>? ?? []);
+      final rawActivities = (d['activities'] as List<dynamic>? ?? [])
+          .take(12)
+          .toList();
       final activities = rawActivities.map((item) {
         final a = item as Map<String, dynamic>;
-        final cost = (a['estimatedCostInr'] as num?)?.toDouble() ?? 0.0;
+        final rawCost = (a['estimatedCostInr'] as num?)?.toDouble() ?? 0.0;
+        final cost = rawCost.clamp(0.0, 1000000.0);
         final costDisplay =
             (a['costDisplay'] as String?)?.trim().isNotEmpty == true
             ? (a['costDisplay'] as String).trim()
             : (cost == 0 ? 'Free' : '₹${cost.round()}');
+        final rawMins = (a['durationMinutes'] as num?)?.toInt() ?? 90;
         return ItineraryActivity(
           slot: _normalizeSlot((a['slot'] as String?) ?? 'morning'),
           title: (a['title'] as String?)?.trim() ?? 'Local Exploration',
@@ -407,7 +413,7 @@ class AiService {
               'Explore nearby highlights at a comfortable pace.',
           locationName:
               (a['locationName'] as String?)?.trim() ?? trip.destination,
-          durationMinutes: (a['durationMinutes'] as num?)?.toInt() ?? 90,
+          durationMinutes: rawMins.clamp(5, 720),
           estimatedCostInr: cost,
           costDisplay: costDisplay,
           category: (a['category'] as String?)?.trim() ?? 'sightseeing',

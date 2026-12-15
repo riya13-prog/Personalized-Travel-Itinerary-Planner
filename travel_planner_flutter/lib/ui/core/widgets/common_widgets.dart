@@ -1,9 +1,22 @@
 // ignore_for_file: deprecated_member_use
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
+import 'package:travel_planner_client/travel_planner_client.dart';
 
 import '../theme/app_theme.dart';
+
+/// Maps backend and transport exceptions to safe user-facing messages.
+String friendlyError(Object error) {
+  if (error is TravelPlannerException) {
+    return error.message;
+  }
+  if (kDebugMode) {
+    return '$error';
+  }
+  return 'Something went wrong. Please try again.';
+}
 
 /// Formats an INR amount concisely (e.g. `₹3,500`).
 String formatInr(double amount) {

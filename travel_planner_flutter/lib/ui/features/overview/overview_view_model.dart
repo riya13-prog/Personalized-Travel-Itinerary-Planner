@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:travel_planner_client/travel_planner_client.dart';
 
 import '../../../data/repositories/travel_repository.dart';
+import '../../core/widgets/common_widgets.dart';
 
 /// ViewModel managing the Workspace Overview dashboard state.
 class OverviewViewModel extends ChangeNotifier {
@@ -26,7 +27,7 @@ class OverviewViewModel extends ChangeNotifier {
     try {
       _summary = await _repository.getDashboardSummary();
     } catch (e) {
-      _error = '$e';
+      _error = friendlyError(e);
     } finally {
       _isLoading = false;
       notifyListeners();
@@ -41,7 +42,7 @@ class OverviewViewModel extends ChangeNotifier {
       }
       return ok;
     } catch (e) {
-      _error = '$e';
+      _error = friendlyError(e);
       notifyListeners();
       return false;
     }

@@ -25,12 +25,12 @@ import 'package:travel_planner_server/src/generated/dashboard_summary.dart'
     as _ib8swly5;
 import 'package:travel_planner_server/src/generated/destination_info.dart'
     as _i3sjol9u;
-import 'package:travel_planner_server/src/generated/greetings/greeting.dart'
-    as _i4tfr0ih;
 import 'package:travel_planner_server/src/generated/itinerary_day.dart'
     as _ioisw5b2;
 import 'package:travel_planner_server/src/generated/preference.dart'
     as _i7p1mssu;
+import 'package:travel_planner_server/src/generated/public_shared_trip.dart'
+    as _ihcdxd1q;
 import 'package:travel_planner_server/src/generated/regenerate_day_input.dart'
     as _iub5z8vg;
 import 'package:travel_planner_server/src/generated/saved_place.dart'
@@ -186,8 +186,6 @@ class TestEndpoints {
   late final _SavedPlaceEndpoint savedPlace;
 
   late final _TripEndpoint trip;
-
-  late final _GreetingEndpoint greeting;
 }
 
 class _InternalTestEndpoints extends TestEndpoints
@@ -226,10 +224,6 @@ class _InternalTestEndpoints extends TestEndpoints
       serializationManager,
     );
     trip = _TripEndpoint(
-      endpoints,
-      serializationManager,
-    );
-    greeting = _GreetingEndpoint(
       endpoints,
       serializationManager,
     );
@@ -855,7 +849,7 @@ class _PublicTripEndpoint {
 
   final _is.SerializationManager _serializationManager;
 
-  _ida.Future<_i4bhv23u.TripWithItinerary> getSharedTrip(
+  _ida.Future<_ihcdxd1q.PublicSharedTrip> getSharedTrip(
     _ist.TestSessionBuilder sessionBuilder,
     String shareToken,
   ) async {
@@ -878,7 +872,7 @@ class _PublicTripEndpoint {
                   _localUniqueSession,
                   _localCallContext.arguments,
                 )
-                as _ida.Future<_i4bhv23u.TripWithItinerary>);
+                as _ida.Future<_ihcdxd1q.PublicSharedTrip>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -1251,6 +1245,37 @@ class _TripEndpoint {
     });
   }
 
+  _ida.Future<bool> revokeShareLink(
+    _ist.TestSessionBuilder sessionBuilder,
+    int tripId,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'trip',
+            method: 'revokeShareLink',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'trip',
+          methodName: 'revokeShareLink',
+          parameters: _ist.testObjectToJson({'tripId': tripId}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<bool>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
   _ida.Future<String> exportItineraryMarkdown(
     _ist.TestSessionBuilder sessionBuilder,
     int tripId,
@@ -1275,48 +1300,6 @@ class _TripEndpoint {
                   _localCallContext.arguments,
                 )
                 as _ida.Future<String>);
-        return _localReturnValue;
-      } finally {
-        await _localUniqueSession.close();
-      }
-    });
-  }
-}
-
-class _GreetingEndpoint {
-  _GreetingEndpoint(
-    this._endpointDispatch,
-    this._serializationManager,
-  );
-
-  final _is.EndpointDispatch _endpointDispatch;
-
-  final _is.SerializationManager _serializationManager;
-
-  _ida.Future<_i4tfr0ih.Greeting> hello(
-    _ist.TestSessionBuilder sessionBuilder,
-    String name,
-  ) async {
-    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
-      var _localUniqueSession =
-          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
-            endpoint: 'greeting',
-            method: 'hello',
-          );
-      try {
-        var _localCallContext = await _endpointDispatch.getMethodCallContext(
-          createSessionCallback: (_) => _localUniqueSession,
-          endpointPath: 'greeting',
-          methodName: 'hello',
-          parameters: _ist.testObjectToJson({'name': name}),
-          serializationManager: _serializationManager,
-        );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<_i4tfr0ih.Greeting>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();

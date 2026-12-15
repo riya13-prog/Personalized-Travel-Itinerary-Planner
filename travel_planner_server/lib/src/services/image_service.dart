@@ -2,11 +2,13 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+final http.Client _sharedImageHttpClient = http.Client();
+
 /// Resolves destination and place imagery via Unsplash API (when configured)
 /// with curated high-resolution fallback photography.
 class ImageService {
   ImageService({http.Client? httpClient})
-    : _httpClient = httpClient ?? http.Client();
+    : _httpClient = httpClient ?? _sharedImageHttpClient;
 
   final http.Client _httpClient;
 
@@ -75,7 +77,9 @@ class ImageService {
             final first = results.first as Map<String, dynamic>;
             final urls = first['urls'] as Map<String, dynamic>?;
             final regular = urls?['regular'] as String?;
-            if (regular != null && regular.isNotEmpty) {
+            if (regular != null &&
+                regular.isNotEmpty &&
+                regular.startsWith('https://')) {
               return regular;
             }
           }

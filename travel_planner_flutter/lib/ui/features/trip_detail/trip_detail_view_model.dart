@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:travel_planner_client/travel_planner_client.dart';
 
 import '../../../data/repositories/travel_repository.dart';
+import '../../core/widgets/common_widgets.dart';
 
 /// ViewModel handling trip detail loading, day regeneration, activity edits,
 /// place bookmarking, sharing, and Markdown export.
@@ -34,7 +35,7 @@ class TripDetailViewModel extends ChangeNotifier {
     try {
       _detail = await _repository.getTripDetail(tripId);
     } catch (e) {
-      _error = '$e';
+      _error = friendlyError(e);
     } finally {
       _isLoading = false;
       notifyListeners();
@@ -49,7 +50,7 @@ class TripDetailViewModel extends ChangeNotifier {
     try {
       _detail = await _repository.generateItinerary(tripId);
     } catch (e) {
-      _error = '$e';
+      _error = friendlyError(e);
     } finally {
       _isBusy = false;
       notifyListeners();
@@ -75,7 +76,7 @@ class TripDetailViewModel extends ChangeNotifier {
         ),
       );
     } catch (e) {
-      _error = '$e';
+      _error = friendlyError(e);
     } finally {
       _isBusy = false;
       notifyListeners();
@@ -104,7 +105,7 @@ class TripDetailViewModel extends ChangeNotifier {
 
       _detail = await _repository.updateItinerary(tripId, updatedDays);
     } catch (e) {
-      _error = '$e';
+      _error = friendlyError(e);
     } finally {
       _isBusy = false;
       notifyListeners();
@@ -130,7 +131,7 @@ class TripDetailViewModel extends ChangeNotifier {
       );
       return true;
     } catch (e) {
-      _error = '$e';
+      _error = friendlyError(e);
       notifyListeners();
       return false;
     }
@@ -140,9 +141,19 @@ class TripDetailViewModel extends ChangeNotifier {
     try {
       return await _repository.createShareLink(tripId);
     } catch (e) {
-      _error = '$e';
+      _error = friendlyError(e);
       notifyListeners();
       return null;
+    }
+  }
+
+  Future<bool> revokeShareLink() async {
+    try {
+      return await _repository.revokeShareLink(tripId);
+    } catch (e) {
+      _error = friendlyError(e);
+      notifyListeners();
+      return false;
     }
   }
 
@@ -150,7 +161,7 @@ class TripDetailViewModel extends ChangeNotifier {
     try {
       return await _repository.exportItineraryMarkdown(tripId);
     } catch (e) {
-      _error = '$e';
+      _error = friendlyError(e);
       notifyListeners();
       return null;
     }

@@ -14,12 +14,13 @@ scloud launch
 3. Run `flutter_build` to compile `travel_planner_flutter` into `travel_planner_server/web/app`.
 4. Deploy the full-stack server and Flutter Web app under HTTPS.
 
-## 2. Configure Cloud Secrets (Groq / Unsplash)
-Set your runtime API keys in Serverpod Cloud's password manager:
+## 2. Configure Cloud Secrets & Origins (Groq / Unsplash / CORS)
+Set your runtime API keys and allowed origin in Serverpod Cloud:
 ```bash
 scloud password set aiProvider "groq"
 scloud password set groqApiKey "YOUR_GROQ_API_KEY"
 scloud password set unsplashAccessKey "YOUR_UNSPLASH_ACCESS_KEY"
+scloud variable set SERVERPOD_ALLOWED_ORIGINS "https://YOUR-APP-DOMAIN.serverpod.space"
 ```
 
 ## 3. Subsequent Deployments

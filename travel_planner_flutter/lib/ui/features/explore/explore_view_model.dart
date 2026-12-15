@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:travel_planner_client/travel_planner_client.dart';
 
 import '../../../data/repositories/travel_repository.dart';
+import '../../core/widgets/common_widgets.dart';
 
 /// ViewModel managing vibe filtering and destination search on the Explore screen.
 class ExploreViewModel extends ChangeNotifier {
@@ -45,7 +46,7 @@ class ExploreViewModel extends ChangeNotifier {
         query: _searchQuery.trim().isEmpty ? null : _searchQuery.trim(),
       );
     } catch (e) {
-      _error = '$e';
+      _error = friendlyError(e);
     } finally {
       _isLoading = false;
       notifyListeners();

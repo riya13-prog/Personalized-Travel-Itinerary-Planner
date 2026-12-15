@@ -40,7 +40,7 @@ class _HistoryViewState extends State<HistoryView> {
         setState(() => _items = summary.recentHistory);
       }
     } catch (e) {
-      if (mounted) setState(() => _error = '$e');
+      if (mounted) setState(() => _error = friendlyError(e));
     } finally {
       if (mounted) setState(() => _loading = false);
     }

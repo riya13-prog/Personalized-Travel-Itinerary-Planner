@@ -21,8 +21,9 @@ abstract class TravelRepository {
   );
   Future<bool> deleteTrip(int tripId);
   Future<String> createShareLink(int tripId);
+  Future<bool> revokeShareLink(int tripId);
   Future<String> exportItineraryMarkdown(int tripId);
-  Future<TripWithItinerary> getSharedTrip(String shareToken);
+  Future<PublicSharedTrip> getSharedTrip(String shareToken);
   Future<List<DestinationInfo>> listDestinations({String? vibe, String? query});
   Future<Preference> getPreferences();
   Future<Preference> savePreferences(Preference preference);
@@ -87,11 +88,15 @@ class ServerpodTravelRepository implements TravelRepository {
       _client.trip.createShareLink(tripId);
 
   @override
+  Future<bool> revokeShareLink(int tripId) =>
+      _client.trip.revokeShareLink(tripId);
+
+  @override
   Future<String> exportItineraryMarkdown(int tripId) =>
       _client.trip.exportItineraryMarkdown(tripId);
 
   @override
-  Future<TripWithItinerary> getSharedTrip(String shareToken) =>
+  Future<PublicSharedTrip> getSharedTrip(String shareToken) =>
       _client.publicTrip.getSharedTrip(shareToken);
 
   @override

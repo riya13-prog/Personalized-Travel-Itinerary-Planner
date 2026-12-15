@@ -6,6 +6,7 @@ import 'package:serverpod_cloud_storage/serverpod_cloud_storage.dart';
 
 import 'src/cache_busting.dart';
 import 'src/generated/serverpod.dart';
+import 'src/web/middleware/security_middleware.dart';
 import 'src/web/routes/app_config_route.dart';
 
 /// The starting point of the Serverpod server.
@@ -34,6 +35,10 @@ void run(List<String> args) async {
       ),
     ],
   );
+
+  // Apply security headers and burst rate limiting across all web server routes.
+  pod.webServer.addMiddleware(securityHeadersMiddleware, '/**');
+  pod.webServer.addMiddleware(webRateLimitMiddleware, '/**');
 
   // Serve all files in the web/static relative directory under /web.
   // These are used by the default web page.
