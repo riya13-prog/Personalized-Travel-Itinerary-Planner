@@ -1,0 +1,30 @@
+### Persistent trip record owned by an authenticated traveler.
+class: Trip
+table: trip
+fields:
+  userId: UuidValue
+  destination: String
+  startDate: DateTime
+  endDate: DateTime
+  durationDays: int
+  travelStyle: String
+  interests: List<String>
+  groupSize: int
+  pace: String
+  budgetPerDayInr: double
+  totalEstimatedCost: double
+  dietaryRestrictions: List<String>
+  mobilityConcerns: String?
+  additionalNotes: String?
+  imageUrl: String?
+  status: String, default='planned'
+  shareToken: String?
+  isPublic: bool, default=false
+  createdAt: DateTime, default=now
+  updatedAt: DateTime, default=now
+indexes:
+  trip_user_idx:
+    fields: userId
+  trip_share_token_idx:
+    fields: shareToken
+    unique: true

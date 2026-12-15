@@ -1,0 +1,12 @@
+### A single scheduled activity within a day of an itinerary.
+class: ItineraryActivity
+fields:
+  slot: String
+  title: String
+  description: String
+  locationName: String
+  durationMinutes: int
+  estimatedCostInr: double
+  costDisplay: String
+  category: String
+  imageUrl: String?

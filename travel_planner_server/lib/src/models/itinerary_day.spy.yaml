@@ -1,0 +1,10 @@
+### A single day plan containing ordered time-slot activities.
+class: ItineraryDay
+fields:
+  dayNumber: int
+  dateLabel: String
+  title: String
+  dailyCapInr: double
+  estimatedCostInr: double
+  activities: List<ItineraryActivity>
+  notes: String?

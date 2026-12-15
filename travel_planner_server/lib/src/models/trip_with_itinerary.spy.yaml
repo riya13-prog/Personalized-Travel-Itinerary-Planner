@@ -1,0 +1,5 @@
+### Combined trip and its latest generated itinerary.
+class: TripWithItinerary
+fields:
+  trip: Trip
+  itinerary: Itinerary?

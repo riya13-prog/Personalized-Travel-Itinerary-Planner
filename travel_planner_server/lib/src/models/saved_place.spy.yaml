@@ -1,0 +1,17 @@
+### Place bookmarked by a user from an itinerary or explore view.
+class: SavedPlace
+table: saved_place
+fields:
+  userId: UuidValue
+  tripId: int?
+  name: String
+  destination: String
+  category: String
+  description: String
+  durationMinutes: int?
+  costDisplay: String?
+  imageUrl: String?
+  createdAt: DateTime, default=now
+indexes:
+  saved_place_user_idx:
+    fields: userId

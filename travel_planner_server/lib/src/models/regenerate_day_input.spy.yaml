@@ -1,0 +1,7 @@
+### Request payload to regenerate or refine a single day of an itinerary.
+class: RegenerateDayInput
+fields:
+  tripId: int
+  dayNumber: int
+  vibeFeedback: String?
+  newPace: String?

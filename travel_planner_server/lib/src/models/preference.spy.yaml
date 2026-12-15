@@ -1,0 +1,16 @@
+### Saved user travel preferences and planning defaults.
+class: Preference
+table: preference
+fields:
+  userId: UuidValue
+  preferredStyles: List<String>
+  favoriteInterests: List<String>
+  defaultPace: String, default='moderate'
+  defaultBudgetPerDayInr: double, default=3500.0
+  dietaryRestrictions: List<String>
+  mobilityConcerns: String?
+  updatedAt: DateTime, default=now
+indexes:
+  preference_user_idx:
+    fields: userId
+    unique: true

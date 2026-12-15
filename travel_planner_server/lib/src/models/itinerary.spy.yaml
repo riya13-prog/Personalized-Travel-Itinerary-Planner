@@ -1,0 +1,18 @@
+### Generated day-by-day itinerary linked to a Trip.
+class: Itinerary
+table: itinerary
+fields:
+  tripId: int, relation(parent=trip, onDelete=Cascade)
+  userId: UuidValue
+  version: int, default=1
+  summary: String
+  days: List<ItineraryDay>
+  aiProviderUsed: String
+  promptUsed: String
+  createdAt: DateTime, default=now
+  updatedAt: DateTime, default=now
+indexes:
+  itinerary_trip_idx:
+    fields: tripId
+  itinerary_user_idx:
+    fields: userId

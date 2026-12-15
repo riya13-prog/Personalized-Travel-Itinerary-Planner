@@ -1,0 +1,8 @@
+### Workspace overview summary for the authenticated traveler.
+class: DashboardSummary
+fields:
+  totalTrips: int
+  generatedItineraries: int
+  savedPlacesCount: int
+  recentTrips: List<Trip>
+  recentHistory: List<TripHistory>

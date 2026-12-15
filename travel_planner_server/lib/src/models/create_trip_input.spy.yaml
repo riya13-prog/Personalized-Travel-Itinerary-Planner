@@ -1,0 +1,14 @@
+### Request payload from the multi-step Create Trip wizard.
+class: CreateTripInput
+fields:
+  destination: String
+  startDate: DateTime
+  endDate: DateTime
+  travelStyle: String
+  interests: List<String>
+  groupSize: int
+  pace: String
+  budgetPerDayInr: double
+  dietaryRestrictions: List<String>
+  mobilityConcerns: String?
+  additionalNotes: String?

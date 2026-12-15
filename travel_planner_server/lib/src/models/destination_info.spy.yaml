@@ -1,0 +1,15 @@
+### Curated destination entry for the Explore & Popular Vibes view.
+class: DestinationInfo
+fields:
+  name: String
+  country: String
+  vibe: String
+  tagline: String
+  overview: String
+  bestTime: String
+  avgBudgetPerDayInr: double
+  rating: double
+  reviewsLabel: String
+  priceTier: String
+  highlights: List<String>
+  imageUrl: String

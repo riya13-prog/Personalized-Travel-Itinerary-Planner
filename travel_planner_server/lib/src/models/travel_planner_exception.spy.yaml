@@ -1,0 +1,5 @@
+### Typed exception returned to Flutter clients on validation or AI errors.
+exception: TravelPlannerException
+fields:
+  message: String
+  code: String

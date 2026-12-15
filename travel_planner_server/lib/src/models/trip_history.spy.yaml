@@ -1,0 +1,15 @@
+### Audit and activity history log for user trip actions.
+class: TripHistory
+table: trip_history
+fields:
+  userId: UuidValue
+  tripId: int?
+  action: String
+  title: String
+  details: String
+  createdAt: DateTime, default=now
+indexes:
+  trip_history_user_idx:
+    fields: userId
+  trip_history_trip_idx:
+    fields: tripId
