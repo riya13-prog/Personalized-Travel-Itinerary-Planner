@@ -1,63 +1,52 @@
-// Serverpod's Flutter packages still build on package:flutter/material.dart.
-// ignore: deprecated_member_use
+// ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:flutter_web_plugins/url_strategy.dart';
+import 'package:go_router/go_router.dart';
 
 import 'client.dart';
-import 'screens/greetings_screen.dart';
+import 'data/repositories/travel_repository.dart';
+import 'router/app_router.dart';
+import 'ui/core/theme/app_theme.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  usePathUrlStrategy();
   await initializeClient();
-  runApp(const MyApp());
+  final repository = ServerpodTravelRepository(client: client);
+  runApp(TravelPlannerApp(repository: repository));
 }
 
-/// Builds a theme for the given [brightness].
-ThemeData _buildTheme(Brightness brightness) {
-  return ThemeData(
-    colorScheme: ColorScheme.fromSeed(
-      seedColor: Colors.blue,
-      brightness: brightness,
-    ),
-  );
-}
+class TravelPlannerApp extends StatefulWidget {
+  const TravelPlannerApp({super.key, required this.repository});
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+  final TravelRepository repository;
 
   @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Serverpod Demo',
-      theme: _buildTheme(Brightness.light),
-      darkTheme: _buildTheme(Brightness.dark),
-      themeMode: ThemeMode.system,
-      home: const MyHomePage(title: 'Serverpod Example'),
-    );
+  State<TravelPlannerApp> createState() => _TravelPlannerAppState();
+}
+
+class _TravelPlannerAppState extends State<TravelPlannerApp> {
+  late final GoRouter _router;
+
+  @override
+  void initState() {
+    super.initState();
+    _router = buildAppRouter(widget.repository);
   }
-}
 
-class MyHomePage extends StatelessWidget {
-  const MyHomePage({super.key, required this.title});
-
-  final String title;
+  @override
+  void dispose() {
+    _router.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(title)),
-      body: const GreetingsScreen(),
-      // To test authentication in this example app, uncomment the line below
-      // and comment out the line above. This wraps the GreetingsScreen with a
-      // SignInScreen, which automatically shows a sign-in UI when the user is
-      // not authenticated and displays the GreetingsScreen once they sign in.
-      //
-      // body: SignInScreen(
-      //   child: GreetingsScreen(
-      //     onSignOut: () async {
-      //       await client.auth.signOutDevice();
-      //     },
-      //   ),
-      // ),
+    return MaterialApp.router(
+      title: 'TravelPlanner — AI Personalized Itineraries',
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.light(),
+      routerConfig: _router,
     );
   }
 }

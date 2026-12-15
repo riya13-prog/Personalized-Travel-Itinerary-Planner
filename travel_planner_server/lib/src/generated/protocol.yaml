@@ -13,5 +13,28 @@ emailIdp:
   - hasAccount:
 jwtRefresh:
   - refreshAccessToken:
+dashboard:
+  - getDashboardSummary:
+destination:
+  - listDestinations:
+preference:
+  - getPreferences:
+  - savePreferences:
+publicTrip:
+  - getSharedTrip:
+savedPlace:
+  - listSavedPlaces:
+  - savePlace:
+  - removeSavedPlace:
+trip:
+  - createTrip:
+  - generateItinerary:
+  - regenerateDay:
+  - updateItinerary:
+  - listTrips:
+  - getTripDetail:
+  - deleteTrip:
+  - createShareLink:
+  - exportItineraryMarkdown:
 greeting:
   - hello:

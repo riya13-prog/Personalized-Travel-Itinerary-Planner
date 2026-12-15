@@ -17,8 +17,25 @@ import 'package:serverpod_auth_core_client/serverpod_auth_core_client.dart'
 import 'package:serverpod_auth_idp_client/serverpod_auth_idp_client.dart'
     as _iaic;
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
+import 'package:travel_planner_client/src/protocol/create_trip_input.dart'
+    as _ix212qt0;
+import 'package:travel_planner_client/src/protocol/dashboard_summary.dart'
+    as _ixvdiqyn;
+import 'package:travel_planner_client/src/protocol/destination_info.dart'
+    as _iywl9tms;
 import 'package:travel_planner_client/src/protocol/greetings/greeting.dart'
     as _ie104qx4;
+import 'package:travel_planner_client/src/protocol/itinerary_day.dart'
+    as _ivxiqpge;
+import 'package:travel_planner_client/src/protocol/preference.dart'
+    as _ib80olx4;
+import 'package:travel_planner_client/src/protocol/regenerate_day_input.dart'
+    as _icit21ut;
+import 'package:travel_planner_client/src/protocol/saved_place.dart'
+    as _ire2lsep;
+import 'package:travel_planner_client/src/protocol/trip.dart' as _izstin9l;
+import 'package:travel_planner_client/src/protocol/trip_with_itinerary.dart'
+    as _id3eh0lp;
 import 'protocol.dart' as _il2as5qe;
 
 /// By extending [EmailOtpIdpBaseEndpoint], the email identity provider
@@ -352,6 +369,210 @@ class EndpointJwtRefresh extends _iacc.EndpointRefreshJwtTokens {
       );
 }
 
+/// Authenticated endpoint aggregating workspace KPIs, recent trips, and activity.
+/// {@category Endpoint}
+class EndpointDashboard extends _isc.EndpointRef {
+  EndpointDashboard(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'dashboard';
+
+  /// Returns an overview summary for the authenticated traveler's workspace.
+  _ida.Future<_ixvdiqyn.DashboardSummary> getDashboardSummary() =>
+      caller.callServerEndpoint<_ixvdiqyn.DashboardSummary>(
+        'dashboard',
+        'getDashboardSummary',
+        {},
+      );
+}
+
+/// Public endpoint serving curated destination recommendations by vibe.
+/// {@category Endpoint}
+class EndpointDestination extends _isc.EndpointRef {
+  EndpointDestination(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'destination';
+
+  /// Returns curated destinations optionally filtered by [vibe] and [query].
+  _ida.Future<List<_iywl9tms.DestinationInfo>> listDestinations({
+    String? vibe,
+    String? query,
+  }) => caller.callServerEndpoint<List<_iywl9tms.DestinationInfo>>(
+    'destination',
+    'listDestinations',
+    {
+      'vibe': vibe,
+      'query': query,
+    },
+  );
+}
+
+/// Authenticated endpoint for storing and retrieving traveler planning defaults.
+/// {@category Endpoint}
+class EndpointPreference extends _isc.EndpointRef {
+  EndpointPreference(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'preference';
+
+  /// Returns the current user's saved [Preference], or default values if unset.
+  _ida.Future<_ib80olx4.Preference> getPreferences() =>
+      caller.callServerEndpoint<_ib80olx4.Preference>(
+        'preference',
+        'getPreferences',
+        {},
+      );
+
+  /// Creates or updates the current user's [Preference].
+  _ida.Future<_ib80olx4.Preference> savePreferences(
+    _ib80olx4.Preference input,
+  ) => caller.callServerEndpoint<_ib80olx4.Preference>(
+    'preference',
+    'savePreferences',
+    {'input': input},
+  );
+}
+
+/// Public endpoint allowing anyone with a valid share token to view a shared trip.
+/// {@category Endpoint}
+class EndpointPublicTrip extends _isc.EndpointRef {
+  EndpointPublicTrip(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'publicTrip';
+
+  /// Returns the shared [TripWithItinerary] for [shareToken], if public.
+  _ida.Future<_id3eh0lp.TripWithItinerary> getSharedTrip(String shareToken) =>
+      caller.callServerEndpoint<_id3eh0lp.TripWithItinerary>(
+        'publicTrip',
+        'getSharedTrip',
+        {'shareToken': shareToken},
+      );
+}
+
+/// Authenticated endpoint for managing bookmarked places across trips.
+/// {@category Endpoint}
+class EndpointSavedPlace extends _isc.EndpointRef {
+  EndpointSavedPlace(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'savedPlace';
+
+  /// Lists all saved places for the authenticated user.
+  _ida.Future<List<_ire2lsep.SavedPlace>> listSavedPlaces() =>
+      caller.callServerEndpoint<List<_ire2lsep.SavedPlace>>(
+        'savedPlace',
+        'listSavedPlaces',
+        {},
+      );
+
+  /// Bookmarks a place for the authenticated user and records trip history.
+  _ida.Future<_ire2lsep.SavedPlace> savePlace(_ire2lsep.SavedPlace place) =>
+      caller.callServerEndpoint<_ire2lsep.SavedPlace>(
+        'savedPlace',
+        'savePlace',
+        {'place': place},
+      );
+
+  /// Removes a saved place owned by the authenticated user.
+  _ida.Future<bool> removeSavedPlace(int placeId) =>
+      caller.callServerEndpoint<bool>(
+        'savedPlace',
+        'removeSavedPlace',
+        {'placeId': placeId},
+      );
+}
+
+/// Authenticated endpoint managing trips, AI itinerary generation,
+/// day-level regeneration, editing, sharing, and exporting.
+/// {@category Endpoint}
+class EndpointTrip extends _isc.EndpointRef {
+  EndpointTrip(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'trip';
+
+  /// Creates a new trip from [input], generates its initial AI itinerary,
+  /// stores both in PostgreSQL, and logs activity history.
+  _ida.Future<_id3eh0lp.TripWithItinerary> createTrip(
+    _ix212qt0.CreateTripInput input,
+  ) => caller.callServerEndpoint<_id3eh0lp.TripWithItinerary>(
+    'trip',
+    'createTrip',
+    {'input': input},
+  );
+
+  /// Regenerates the full itinerary for an existing [tripId].
+  _ida.Future<_id3eh0lp.TripWithItinerary> generateItinerary(int tripId) =>
+      caller.callServerEndpoint<_id3eh0lp.TripWithItinerary>(
+        'trip',
+        'generateItinerary',
+        {'tripId': tripId},
+      );
+
+  /// Regenerates a single day of the trip itinerary with optional vibe feedback.
+  _ida.Future<_id3eh0lp.TripWithItinerary> regenerateDay(
+    _icit21ut.RegenerateDayInput input,
+  ) => caller.callServerEndpoint<_id3eh0lp.TripWithItinerary>(
+    'trip',
+    'regenerateDay',
+    {'input': input},
+  );
+
+  /// Persists user edits to activities or notes across [days].
+  _ida.Future<_id3eh0lp.TripWithItinerary> updateItinerary(
+    int tripId,
+    List<_ivxiqpge.ItineraryDay> days,
+  ) => caller.callServerEndpoint<_id3eh0lp.TripWithItinerary>(
+    'trip',
+    'updateItinerary',
+    {
+      'tripId': tripId,
+      'days': days,
+    },
+  );
+
+  /// Lists all trips belonging to the authenticated user, newest first.
+  _ida.Future<List<_izstin9l.Trip>> listTrips() =>
+      caller.callServerEndpoint<List<_izstin9l.Trip>>(
+        'trip',
+        'listTrips',
+        {},
+      );
+
+  /// Fetches a single owned [Trip] together with its latest [Itinerary].
+  _ida.Future<_id3eh0lp.TripWithItinerary> getTripDetail(int tripId) =>
+      caller.callServerEndpoint<_id3eh0lp.TripWithItinerary>(
+        'trip',
+        'getTripDetail',
+        {'tripId': tripId},
+      );
+
+  /// Deletes an owned trip (cascades to itineraries) and logs history.
+  _ida.Future<bool> deleteTrip(int tripId) => caller.callServerEndpoint<bool>(
+    'trip',
+    'deleteTrip',
+    {'tripId': tripId},
+  );
+
+  /// Generates (or reuses) a public share token for [tripId].
+  _ida.Future<String> createShareLink(int tripId) =>
+      caller.callServerEndpoint<String>(
+        'trip',
+        'createShareLink',
+        {'tripId': tripId},
+      );
+
+  /// Exports [tripId] as a formatted Markdown document.
+  _ida.Future<String> exportItineraryMarkdown(int tripId) =>
+      caller.callServerEndpoint<String>(
+        'trip',
+        'exportItineraryMarkdown',
+        {'tripId': tripId},
+      );
+}
+
 /// This is an example endpoint that returns a greeting message through
 /// its [hello] method.
 /// {@category Endpoint}
@@ -412,6 +633,18 @@ class Client extends _isc.ServerpodClientShared {
 
   late final EndpointJwtRefresh jwtRefresh = EndpointJwtRefresh(this);
 
+  late final EndpointDashboard dashboard = EndpointDashboard(this);
+
+  late final EndpointDestination destination = EndpointDestination(this);
+
+  late final EndpointPreference preference = EndpointPreference(this);
+
+  late final EndpointPublicTrip publicTrip = EndpointPublicTrip(this);
+
+  late final EndpointSavedPlace savedPlace = EndpointSavedPlace(this);
+
+  late final EndpointTrip trip = EndpointTrip(this);
+
   late final EndpointGreeting greeting = EndpointGreeting(this);
 
   late final Modules modules = Modules(this);
@@ -420,6 +653,12 @@ class Client extends _isc.ServerpodClientShared {
   Map<String, _isc.EndpointRef> get endpointRefLookup => {
     'emailIdp': emailIdp,
     'jwtRefresh': jwtRefresh,
+    'dashboard': dashboard,
+    'destination': destination,
+    'preference': preference,
+    'publicTrip': publicTrip,
+    'savedPlace': savedPlace,
+    'trip': trip,
     'greeting': greeting,
   };
 

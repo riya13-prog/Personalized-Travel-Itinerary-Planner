@@ -1,7 +1,14 @@
-# Flutter & Serverpod project
+# Flutter & Serverpod project — Personalized Travel Itinerary Planner
 
-This project is a Flutter app (frontend) backed by a Serverpod server (backend). Always build the app's backend with Serverpod.
-Build for multiple users, use Serverpod's built-in authentication, which is already set up in `lib/server.dart`.
+This project is a full-stack AI-powered Personalized Travel Itinerary Planner built with a Flutter frontend (`travel_planner_flutter`), shared Dart client (`travel_planner_client`), and Serverpod 4.2 backend (`travel_planner_server`) targeting **Serverpod Cloud**.
+
+Features include:
+- Public marketing landing page, Explore Popular Vibes (`DestinationEndpoint`), and public shared itinerary viewer (`PublicTripEndpoint` at `/shared/:token`).
+- Email/OTP authentication via Serverpod Auth IDP (`EmailIdpEndpoint` + `JwtRefreshEndpoint`).
+- 3-step Trip Builder (`CreateTripInput`) backed by `TripEndpoint`, `ItineraryPromptBuilder`, and `AiService` (Groq / HuggingFace / Ollama + deterministic route-aware fallback).
+- Day-wise itinerary view with single-day regeneration (`regenerateDay`), inline activity edits (`updateItinerary`), place bookmarking (`SavedPlaceEndpoint`), Markdown export (`exportItineraryMarkdown`), travel defaults (`PreferenceEndpoint`), and workspace dashboard/history (`DashboardEndpoint`).
+
+Build for multiple users using Serverpod's built-in authentication, which is set up in `lib/server.dart`.
 
 The server and Flutter app run under the Serverpod runner, a background process per server package. The user attaches to it with `serverpod start`. There is no need to check if the server is running: make the changes and call the `serverpod` MCP tools as needed. If the server is not running, an informative error message will be received from the MCP server. Then call `tail_runner_logs` to learn whether it is still starting or why it stopped. If nothing is running, start it with `serverpod runner start` in `travel_planner_server`, which returns once the server is up and leaves it running for the user to attach to. If it fails, fix the cause it reports (a build error, a port held by another process, Docker) instead of retrying; only a `serverpod runner start` your shell killed on a timeout is run again, since the runner keeps starting. Flutter apps declared with `auto_launch` launch once the user attaches; launch any app before that with the MCP tool `spawn_flutter_app`. Leave the runner running, and run `serverpod runner stop` only when asked.
 
@@ -47,5 +54,3 @@ If the user asks you to test the app:
 3. Use `flutter_driver` (`dart` MCP) to navigate through the app
 
 The app is launched from `travel_planner_flutter/lib/driver.dart`, which starts the Flutter driver extension with text entry emulation turned off so the app stays usable by hand. To let the driver type, set `enableTextEntryEmulation: true` there and `hot_restart` the app.
-
-IMPORTANT: After building the first version of the app, update this AGENTS.md file with information about the app we're building. KEEP the info about the MCP server and the checklist. Remove this paragraph.
