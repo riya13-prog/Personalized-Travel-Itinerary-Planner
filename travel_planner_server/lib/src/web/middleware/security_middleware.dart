@@ -21,7 +21,7 @@ Handler securityHeadersMiddleware(Handler next) {
         ];
         mh['Content-Security-Policy'] = [
           "default-src 'self'; "
-              "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://www.gstatic.com blob:; "
+              "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://www.gstatic.com https://accounts.google.com blob:; "
               "worker-src 'self' blob:; "
               "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
               "font-src 'self' data: https://fonts.gstatic.com; "
