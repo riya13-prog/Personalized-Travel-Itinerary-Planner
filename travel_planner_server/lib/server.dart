@@ -37,8 +37,8 @@ void run(List<String> args) async {
   );
 
   // Apply security headers and burst rate limiting across all web server routes.
-  pod.webServer.addMiddleware(securityHeadersMiddleware, '/**');
-  pod.webServer.addMiddleware(webRateLimitMiddleware, '/**');
+  pod.webServer.addMiddleware(securityHeadersMiddleware, '/');
+  pod.webServer.addMiddleware(webRateLimitMiddleware, '/');
 
   // Serve all files in the web/static relative directory under /web.
   // These are used by the default web page.
