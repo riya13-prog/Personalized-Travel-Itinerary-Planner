@@ -21,10 +21,11 @@ Handler securityHeadersMiddleware(Handler next) {
         ];
         mh['Content-Security-Policy'] = [
           "default-src 'self'; "
-              "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; "
+              "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://www.gstatic.com blob:; "
+              "worker-src 'self' blob:; "
               "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
-              "font-src 'self' https://fonts.gstatic.com; "
-              "img-src 'self' data: https://images.unsplash.com; "
+              "font-src 'self' data: https://fonts.gstatic.com; "
+              "img-src 'self' data: blob: https://images.unsplash.com; "
               "connect-src 'self' https: wss:; "
               "frame-ancestors 'none'; base-uri 'self';",
         ];

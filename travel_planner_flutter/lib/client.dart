@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show debugPrint, kIsWeb;
 import 'package:serverpod_auth_idp_flutter/serverpod_auth_idp_flutter.dart';
 import 'package:serverpod_flutter/serverpod_flutter.dart';
 import 'package:travel_planner_client/travel_planner_client.dart';
@@ -16,5 +16,9 @@ Future<void> initializeClient() async {
   if (kIsWeb) {
     client.cookieAuth = true;
   }
-  await client.auth.initialize();
+  try {
+    await client.auth.initialize();
+  } catch (e, st) {
+    debugPrint('Auth initialization failed: $e\n$st');
+  }
 }
